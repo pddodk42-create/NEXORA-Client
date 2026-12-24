@@ -23,4 +23,4 @@ NEXORA Client is an independent project. It is not affiliated with, endorsed by,
 
 The Windows GitHub Actions workflow builds the application and packages the Windows installer. Run it from the Actions tab with `workflow_dispatch`, or push a change to one of the configured build paths.
 
-Do not place Microsoft account tokens, OAuth client secrets, or private signing keys in this repository. Microsoft authentication requires an application registration and valid OAuth configuration before public distribution.
+Do not place Microsoft account tokens, OAuth client secrets, or private signing keys in this repository. Microsoft authentication requires a NEXORA-owned application registration. The Windows workflow reads its client ID from the GitHub Actions repository secret named `NEXORA_MSA_CLIENT_ID`; until that secret is configured, Microsoft sign-in is not enabled in the build. Do not reuse Prism Launcher's client ID. Configure the application for the Microsoft identity platform and the redirect URI expected by the upstream launcher before publishing.
