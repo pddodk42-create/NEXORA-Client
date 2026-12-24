@@ -92,7 +92,7 @@ jobs:
           cmake --install build --config $env:BUILD_TYPE --prefix install
           if (!(Test-Path "install/NEXORA.exe")) { throw "NEXORA.exe was not installed." }
           Copy-Item "build/program_info/win_install.nsi" "install/win_install.nsi"
-          Copy-Item "build/program_info/NEXORA.ico" "install/NEXORA.ico"
+          Copy-Item "build/program_info/NEXORA.ico" "NEXORA.ico"
           Push-Location install
           try {
             makensis /V3 win_install.nsi
