@@ -38,7 +38,9 @@ jobs:
 
       - name: Apply NEXORA product identity
         shell: pwsh
-        run: python nexora/scripts/apply_branding.py
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python nexora/scripts/apply_branding.py
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1.13.0
