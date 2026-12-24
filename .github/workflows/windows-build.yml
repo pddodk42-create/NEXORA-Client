@@ -22,6 +22,7 @@ jobs:
       BUILD_TYPE: Release
       CMAKE_PRESET: ci
       VCPKG_TRIPLET: x64-windows
+      NEXORA_MSA_CLIENT_ID: ${{ secrets.NEXORA_MSA_CLIENT_ID }}
     steps:
       - name: Checkout Prism Launcher source
         uses: actions/checkout@v4
@@ -72,7 +73,7 @@ jobs:
         shell: bash
         run: |
           echo "Qt6_DIR=$QT_ROOT_DIR" >> "$GITHUB_ENV"
-          cmake --preset "${CMAKE_PRESET}" -D VCPKG_HOST_TRIPLET="${VCPKG_TRIPLET}" -D VCPKG_TARGET_TRIPLET="${VCPKG_TRIPLET}" -D Launcher_APP_BINARY_NAME=NEXORA -D Launcher_IMGUR_CLIENT_ID="" -D Launcher_MSA_CLIENT_ID="" -D Launcher_CURSEFORGE_API_KEY="" -D Launcher_UPDATER_GITHUB_REPO="" -D Launcher_BUILD_ARTIFACT="" -D Launcher_NEWS_RSS_URL="" -D Launcher_NEWS_OPEN_URL="https://github.com/pddodk42-create/NEXORA-Client" -D Launcher_WIKI_URL="https://github.com/pddodk42-create/NEXORA-Client"
+          cmake --preset "${CMAKE_PRESET}" -D VCPKG_HOST_TRIPLET="${VCPKG_TRIPLET}" -D VCPKG_TARGET_TRIPLET="${VCPKG_TRIPLET}" -D Launcher_APP_BINARY_NAME=NEXORA -D Launcher_IMGUR_CLIENT_ID="" -D Launcher_MSA_CLIENT_ID="${NEXORA_MSA_CLIENT_ID}" -D Launcher_CURSEFORGE_API_KEY="" -D Launcher_UPDATER_GITHUB_REPO="" -D Launcher_BUILD_ARTIFACT="" -D Launcher_NEWS_RSS_URL="" -D Launcher_NEWS_OPEN_URL="https://github.com/pddodk42-create/NEXORA-Client" -D Launcher_WIKI_URL="https://github.com/pddodk42-create/NEXORA-Client" -D Launcher_HELP_URL="https://github.com/pddodk42-create/NEXORA-Client/issues" -D Launcher_LOGIN_CALLBACK_URL="https://github.com/pddodk42-create/NEXORA-Client" -D Launcher_BUG_TRACKER_URL="https://github.com/pddodk42-create/NEXORA-Client/issues" -D Launcher_TRANSLATIONS_URL="https://github.com/pddodk42-create/NEXORA-Client" -D Launcher_TRANSLATION_FILES_URL="" -D Launcher_MATRIX_URL="" -D Launcher_DISCORD_URL="" -D Launcher_SUBREDDIT_URL=""
 
       - name: Build
         shell: bash
