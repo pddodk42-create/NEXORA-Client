@@ -23,18 +23,20 @@ jobs:
     steps:
       - name: Checkout NEXORA project
         uses: actions/checkout@v4
+        with:
+          path: nexora
 
       - name: Checkout Prism Launcher source
         uses: actions/checkout@v4
         with:
           repository: PrismLauncher/PrismLauncher
           ref: develop
-          path: upstream
+          path: .
           submodules: recursive
 
       - name: Setup upstream build dependencies
         id: setup-dependencies
-        uses: ./upstream/.github/actions/setup-dependencies
+        uses: ./.github/actions/setup-dependencies
         with:
           build-type: ${{ env.BUILD_TYPE }}
           artifact-name: Windows-MSVC
@@ -42,18 +44,15 @@ jobs:
           qt-version: "6.11.2"
 
       - name: Configure
-        working-directory: upstream
         shell: bash
         run: |
           cmake --preset "${CMAKE_PRESET}" -D VCPKG_HOST_TRIPLET="${VCPKG_TRIPLET}" -D VCPKG_TARGET_TRIPLET="${VCPKG_TRIPLET}" -D Launcher_IMGUR_CLIENT_ID="" -D Launcher_MSA_CLIENT_ID="" -D Launcher_CURSEFORGE_API_KEY=""
 
       - name: Build
-        working-directory: upstream
         shell: bash
         run: cmake --build --preset "${CMAKE_PRESET}" --config "${BUILD_TYPE}"
 
       - name: Test
-        working-directory: upstream
         shell: bash
         env:
           MSYS2_PATH_TYPE: inherit
@@ -61,12 +60,11 @@ jobs:
 
       - name: Get upstream revision
         id: upstream-version
-        working-directory: upstream
         shell: bash
         run: echo "version=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Package Windows build
-        uses: ./upstream/.github/actions/package/windows
+        uses: ./.github/actions/package/windows
         with:
           version: ${{ steps.upstream-version.outputs.version }}
           build-type: ${{ steps.setup-dependencies.outputs.build-type }}
