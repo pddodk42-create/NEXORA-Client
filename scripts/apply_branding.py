@@ -101,4 +101,14 @@ for old, new in theme_replacements.items():
     theme_text = theme_text.replace(old, new)
 theme.write_text(theme_text, encoding="utf-8")
 
+
+# Select the NEXORA Obsidian palette on first launch instead of the OS theme.
+manager = root / "launcher" / "ui" / "themes" / "ThemeManager.cpp"
+manager_text = manager.read_text(encoding="utf-8")
+old_default = '    if (applicationTheme == "") {\n        applicationTheme = m_defaultStyle;\n    }'
+new_default = '    if (applicationTheme == "") {\n        applicationTheme = "dark";\n    }'
+if old_default not in manager_text:
+    raise SystemExit("Default application theme marker not found")
+manager.write_text(manager_text.replace(old_default, new_default), encoding="utf-8")
+
 print("NEXORA branding and Obsidian theme applied")
