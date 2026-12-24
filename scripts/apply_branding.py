@@ -80,4 +80,25 @@ new = 'set(Launcher_APP_BINARY_NAME "NEXORA" CACHE STRING "Name of the Launcher 
 if old not in text:
     raise SystemExit("Launcher binary-name marker not found")
 main.write_text(text.replace(old, new), encoding="utf-8")
-print("NEXORA branding patch applied")
+
+# Apply the NEXORA dark palette to the upstream built-in dark theme.
+theme = root / "launcher" / "ui" / "themes" / "DarkTheme.cpp"
+theme_text = theme.read_text(encoding="utf-8")
+theme_replacements = {
+    'return QObject::tr("Dark");': 'return QObject::tr("NEXORA Obsidian");',
+    'QColor(49, 49, 49)': 'QColor(13, 19, 32)',
+    'QColor(34, 34, 34)': 'QColor(8, 13, 24)',
+    'QColor(42, 42, 42)': 'QColor(18, 29, 46)',
+    'QColor(42, 130, 218)': 'QColor(28, 155, 205)',
+    'QColor(48, 48, 48)': 'QColor(17, 27, 43)',
+    'QColor(47, 163, 198)': 'QColor(55, 205, 235)',
+    'QColor(150, 219, 89)': 'QColor(44, 190, 225)',
+    'return 0.5;': 'return 0.0;',
+}
+for old, new in theme_replacements.items():
+    if old not in theme_text:
+        raise SystemExit(f"Dark theme marker not found: {old}")
+    theme_text = theme_text.replace(old, new)
+theme.write_text(theme_text, encoding="utf-8")
+
+print("NEXORA branding and Obsidian theme applied")
