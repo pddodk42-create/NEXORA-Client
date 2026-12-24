@@ -1,8 +1,9 @@
 from pathlib import Path
-import re
+import shutil
 
 root = Path(".")
-program = root / "program_info" / "CMakeLists.txt"
+program_dir = root / "program_info"
+program = program_dir / "CMakeLists.txt"
 text = program.read_text(encoding="utf-8")
 replacements = {
     'set(Launcher_CommonName "PrismLauncher")': 'set(Launcher_CommonName "NEXORA")',
@@ -23,12 +24,32 @@ text = text.replace(
 )
 program.write_text(text, encoding="utf-8")
 
+# The upstream CMake files derive resource filenames from the product ID and
+# executable name. Keep the upstream templates available under the new names.
+copies = {
+    "prismlauncher.rc.in": "NEXORA.rc.in",
+    "prismlauncher.qrc.in": "NEXORA.qrc.in",
+    "prismlauncher.manifest.in": "NEXORA.manifest.in",
+    "prismlauncher.ico": "NEXORA.ico",
+    "prismlauncher.6.scd.in": "NEXORA.6.scd.in",
+    "org.prismlauncher.PrismLauncher.desktop.in": "com.nexora.client.desktop.in",
+    "org.prismlauncher.PrismLauncher.metainfo.xml.in": "com.nexora.client.metainfo.xml.in",
+    "org.prismlauncher.PrismLauncher.mime.xml": "com.nexora.client.mime.xml",
+    "org.prismlauncher.PrismLauncher.svg": "com.nexora.client.svg",
+    "org.prismlauncher.PrismLauncher_256.png": "com.nexora.client_256.png",
+}
+for source, target in copies.items():
+    src = program_dir / source
+    dst = program_dir / target
+    if not src.is_file():
+        raise SystemExit(f"Missing upstream resource template: {src}")
+    shutil.copy2(src, dst)
+
 main = root / "CMakeLists.txt"
 text = main.read_text(encoding="utf-8")
 old = 'set(Launcher_APP_BINARY_NAME "prismlauncher" CACHE STRING "Name of the Launcher binary")'
 new = 'set(Launcher_APP_BINARY_NAME "NEXORA" CACHE STRING "Name of the Launcher binary")'
 if old not in text:
     raise SystemExit("Launcher binary-name marker not found")
-text = text.replace(old, new)
-main.write_text(text, encoding="utf-8")
+main.write_text(text.replace(old, new), encoding="utf-8")
 print("NEXORA branding patch applied")
