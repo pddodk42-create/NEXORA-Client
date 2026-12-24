@@ -56,6 +56,7 @@ jobs:
         with:
           version: "6.11.2"
           setup-python: false
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@16db45a70b5905ad596941b223469bc86a56901e
           modules: qtimageformats qtnetworkauth
           cache: true
 
