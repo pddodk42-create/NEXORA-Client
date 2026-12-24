@@ -9,6 +9,7 @@ on:
       - "README.md"
       - "branding/**"
       - "patches/**"
+      - "scripts/**"
 
 permissions:
   contents: read
@@ -34,6 +35,10 @@ jobs:
           ref: 40dc36e340238f6966c5f343d2ecd05712079fbc
           path: .
           submodules: recursive
+
+      - name: Apply NEXORA product identity
+        shell: pwsh
+        run: python nexora/scripts/apply_branding.py
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1.13.0
@@ -64,7 +69,7 @@ jobs:
         shell: bash
         run: |
           echo "Qt6_DIR=$QT_ROOT_DIR" >> "$GITHUB_ENV"
-          cmake --preset "${CMAKE_PRESET}" -D VCPKG_HOST_TRIPLET="${VCPKG_TRIPLET}" -D VCPKG_TARGET_TRIPLET="${VCPKG_TRIPLET}" -D Launcher_IMGUR_CLIENT_ID="" -D Launcher_MSA_CLIENT_ID="" -D Launcher_CURSEFORGE_API_KEY=""
+          cmake --preset "${CMAKE_PRESET}" -D VCPKG_HOST_TRIPLET="${VCPKG_TRIPLET}" -D VCPKG_TARGET_TRIPLET="${VCPKG_TRIPLET}" -D Launcher_APP_BINARY_NAME=NEXORA -D Launcher_IMGUR_CLIENT_ID="" -D Launcher_MSA_CLIENT_ID="" -D Launcher_CURSEFORGE_API_KEY="" -D Launcher_UPDATER_GITHUB_REPO="" -D Launcher_BUILD_ARTIFACT="" -D Launcher_NEWS_RSS_URL="" -D Launcher_NEWS_OPEN_URL="https://github.com/pddodk42-create/NEXORA-Client" -D Launcher_WIKI_URL="https://github.com/pddodk42-create/NEXORA-Client"
 
       - name: Build
         shell: bash
@@ -74,17 +79,32 @@ jobs:
         shell: bash
         run: ctest --preset "${CMAKE_PRESET}" --build-config "${BUILD_TYPE}" --output-on-failure
 
-      - name: Install application
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis --no-progress -y
+
+      - name: Package NEXORA installer
         shell: pwsh
         run: |
           cmake --install build --config $env:BUILD_TYPE --prefix install
-          if (!(Test-Path "install")) { throw "Install directory was not created." }
-          Compress-Archive -Path "install/*" -DestinationPath "NEXORA-Windows-x64.zip" -Force
+          if (!(Test-Path "install/NEXORA.exe")) { throw "NEXORA.exe was not installed." }
+          Copy-Item "build/program_info/win_install.nsi" "install/win_install.nsi"
+          Copy-Item "build/program_info/NEXORA.ico" "install/NEXORA.ico"
+          Push-Location install
+          try {
+            makensis /V3 win_install.nsi
+            if (!(Test-Path "../NEXORA-Setup.exe")) { throw "NSIS installer was not created." }
+          } finally {
+            Pop-Location
+          }
+          Compress-Archive -Path "install/*" -DestinationPath "NEXORA-Windows-x64-portable.zip" -Force
 
-      - name: Upload Windows build
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
           name: NEXORA-Windows-x64
-          path: NEXORA-Windows-x64.zip
+          path: |
+            NEXORA-Setup.exe
+            NEXORA-Windows-x64-portable.zip
           if-no-files-found: error
           retention-days: 14
