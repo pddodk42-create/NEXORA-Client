@@ -23,11 +23,6 @@ jobs:
       CMAKE_PRESET: ci
       VCPKG_TRIPLET: x64-windows
     steps:
-      - name: Checkout NEXORA project
-        uses: actions/checkout@v4
-        with:
-          path: nexora
-
       - name: Checkout Prism Launcher source
         uses: actions/checkout@v4
         with:
@@ -35,6 +30,12 @@ jobs:
           ref: 40dc36e340238f6966c5f343d2ecd05712079fbc
           path: .
           submodules: recursive
+
+      - name: Checkout NEXORA project
+        uses: actions/checkout@v4
+        with:
+          repository: pddodk42-create/NEXORA-Client
+          path: nexora
 
       - name: Apply NEXORA product identity
         shell: pwsh
