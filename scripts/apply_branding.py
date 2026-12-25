@@ -40,6 +40,15 @@ for source, target in copies.items():
         raise SystemExit(f"Missing upstream resource template: {src}")
     shutil.copy2(src, dst)
 
+# Keep the Qt resource initializer in main.cpp synchronized with the renamed .qrc file.
+main_cpp = root / "launcher" / "main.cpp"
+main_text = main_cpp.read_text(encoding="utf-8")
+old_resource = "Q_INIT_RESOURCE(prismlauncher);"
+new_resource = "Q_INIT_RESOURCE(NEXORA);"
+if old_resource not in main_text:
+    raise SystemExit("Qt resource initialization marker not found in launcher/main.cpp")
+main_cpp.write_text(main_text.replace(old_resource, new_resource), encoding="utf-8")
+
 # NEXORA visual identity: an ice-blue geometric N inside an obsidian hexagon.
 svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
 <defs>
@@ -60,10 +69,8 @@ def make_icon(size):
     d = ImageDraw.Draw(im)
     pad = max(1, size // 32)
     d.rounded_rectangle((pad, pad, size-pad-1, size-pad-1), radius=size//4, fill=(8, 15, 29, 255))
-    # Hexagonal frame
     pts = [(size*.5,size*.10),(size*.84,size*.30),(size*.84,size*.70),(size*.5,size*.90),(size*.16,size*.70),(size*.16,size*.30)]
     d.line(pts+[pts[0]], fill=(35,105,145,255), width=max(1,size//42), joint="curve")
-    # Stylized N
     stroke=max(2,size//8)
     d.line([(size*.29,size*.70),(size*.29,size*.30),(size*.70,size*.70),(size*.70,size*.30)], fill=(52,211,242,255), width=stroke, joint="curve")
     d.line([(size*.29,size*.30),(size*.70,size*.70)], fill=(151,245,255,255), width=stroke, joint="curve")
@@ -81,7 +88,6 @@ if old not in text:
     raise SystemExit("Launcher binary-name marker not found")
 main.write_text(text.replace(old, new), encoding="utf-8")
 
-# Apply the NEXORA dark palette to the upstream built-in dark theme.
 theme = root / "launcher" / "ui" / "themes" / "DarkTheme.cpp"
 theme_text = theme.read_text(encoding="utf-8")
 theme_replacements = {
@@ -101,8 +107,6 @@ for old, new in theme_replacements.items():
     theme_text = theme_text.replace(old, new)
 theme.write_text(theme_text, encoding="utf-8")
 
-
-# Select the NEXORA Obsidian palette on first launch instead of the OS theme.
 manager = root / "launcher" / "ui" / "themes" / "ThemeManager.cpp"
 manager_text = manager.read_text(encoding="utf-8")
 old_default = '    if (applicationTheme == "") {\n        applicationTheme = m_defaultStyle;\n    }'
@@ -111,4 +115,4 @@ if old_default not in manager_text:
     raise SystemExit("Default application theme marker not found")
 manager.write_text(manager_text.replace(old_default, new_default), encoding="utf-8")
 
-print("NEXORA branding and Obsidian theme applied")
+print("NEXORA branding, Obsidian theme and Qt resource initializer applied")
